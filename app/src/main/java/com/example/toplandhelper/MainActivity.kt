@@ -158,7 +158,8 @@ class MainActivity : Activity() {
         addText("عملیات", 17f, Color.rgb(177, 218, 139), true)
         addButton("بررسی فایل‌های داخلی Minecraft") {
             startActivity(Intent(this, ApkInspectorActivity::class.java))
-        }\n        addButton("باز کردن منوی سرور مستقل") {
+        }
+        addButton("باز کردن منوی سرور مستقل") {
             startActivity(Intent(this, ServerMenuActivity::class.java))
         }
         addButton("باز کردن ماینکرافت") { launchMinecraft() }
