@@ -64,6 +64,10 @@ class MicrosoftRouteCheckActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
+            text = "اجرای مستقیم Minecraft"
+            setOnClickListener { launchMinecraft() }
+        })
+        root.addView(Button(this).apply {
             text = "بررسی نسخه و امضای Minecraft"
             setOnClickListener { inspectMinecraftInstall() }
         })
@@ -80,6 +84,20 @@ class MicrosoftRouteCheckActivity : Activity() {
         }
         root.addView(output)
         setContentView(ScrollView(this).apply { addView(root) })
+    }
+
+    private fun launchMinecraft() {
+        val intent = packageManager.getLaunchIntentForPackage("com.mojang.minecraftpe")
+        if (intent == null) {
+            output.text = "Minecraft با شناسهٔ معمول روی گوشی پیدا نشد؛ برنامه را از تنظیمات گوشی بررسی کن."
+            return
+        }
+        try {
+            startActivity(intent)
+            output.text = "Minecraft اجرا شد. ورود حساب فقط از صفحهٔ رسمی خود بازی انجام می‌شود؛ این برنامه هیچ رمز یا توکنی وارد نمی‌کند."
+        } catch (e: Exception) {
+            output.text = "اجرای Minecraft ناموفق بود: ${exceptionDetails(e)}"
+        }
     }
 
     @Suppress("DEPRECATION")
