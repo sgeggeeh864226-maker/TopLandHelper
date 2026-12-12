@@ -9,6 +9,9 @@
         android:label="TopLand Helper"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
+            android:name=".MicrosoftRouteCheckActivity"
+            android:exported="false" />
+        <activity
             android:name=".ApkInspectorActivity"
             android:exported="false" />
         <activity
