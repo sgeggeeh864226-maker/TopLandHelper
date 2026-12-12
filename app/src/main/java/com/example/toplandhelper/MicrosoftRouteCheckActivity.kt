@@ -8,6 +8,9 @@ import android.net.NetworkCapabilities
 import android.content.pm.PackageManager
 import java.security.MessageDigest
 import android.provider.Settings
+import android.net.Uri
+import android.webkit.WebView
+import java.util.TimeZone
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -75,6 +78,24 @@ class MicrosoftRouteCheckActivity : Activity() {
             text = "بررسی مسیر اتصال"
             setOnClickListener { runChecks() }
         })
+        root.addView(Button(this).apply {
+            text = "بررسی مرورگر و محیط ورود"
+            setOnClickListener { inspectAuthEnvironment() }
+        })
+        root.addView(Button(this).apply {
+            text = "تنظیمات برنامه Minecraft"
+            setOnClickListener { openMinecraftSettings() }
+        })
+        root.addView(Button(this).apply {
+            text = "باز کردن صفحه ورود Microsoft در مرورگر"
+            setOnClickListener {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://login.live.com/")))
+                } catch (e: Exception) {
+                    output.text = "باز کردن مرورگر ناموفق بود: ${exceptionDetails(e)}"
+                }
+            }
+        })
         output = TextView(this).apply {
             text = "برای شروع، دکمهٔ بالا را بزن."
             textSize = 14f
@@ -84,6 +105,58 @@ class MicrosoftRouteCheckActivity : Activity() {
         }
         root.addView(output)
         setContentView(ScrollView(this).apply { addView(root) })
+    }
+
+    private fun packageVersion(packageName: String): String {
+        return try {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            (info.versionName ?: "نسخه نامشخص") + " (کد " + info.versionCode + ")"
+        } catch (_: Exception) {
+            "نصب نیست یا قابل شناسایی نیست"
+        }
+    }
+
+    private fun inspectAuthEnvironment() {
+        val webViewInfo = try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                val current = WebView.getCurrentWebViewPackage()
+                if (current == null) "WebView فعال شناسایی نشد"
+                else current.packageName + " — " + (current.versionName ?: "نسخه نامشخص")
+            } else {
+                "نسخه اندروید برای تشخیص دقیق WebView قدیمی است"
+            }
+        } catch (e: Exception) {
+            "خواندن WebView ناموفق: " + exceptionDetails(e)
+        }
+        val autoTime = try {
+            Settings.Global.getInt(contentResolver, Settings.Global.AUTO_TIME, 0) == 1
+        } catch (_: Exception) { false }
+        val autoZone = try {
+            Settings.Global.getInt(contentResolver, Settings.Global.AUTO_TIME_ZONE, 0) == 1
+        } catch (_: Exception) { false }
+        output.text = buildString {
+            append("گزارش محیط ورود — بدون اطلاعات حساب یا رمز\n\n")
+            append("نسخه Android: ").append(android.os.Build.VERSION.RELEASE).append("\n")
+            append("مدل دستگاه: ").append(android.os.Build.MANUFACTURER).append(" ").append(android.os.Build.MODEL).append("\n")
+            append("WebView فعال: ").append(webViewInfo).append("\n")
+            append("Chrome: ").append(packageVersion("com.android.chrome")).append("\n")
+            append("Android System WebView: ").append(packageVersion("com.google.android.webview")).append("\n")
+            append("Samsung Internet: ").append(packageVersion("com.sec.android.app.sbrowser")).append("\n")
+            append("تاریخ و ساعت خودکار: ").append(if (autoTime) "روشن" else "خاموش").append("\n")
+            append("منطقه زمانی خودکار: ").append(if (autoZone) "روشن" else "خاموش").append("\n")
+            append("منطقه زمانی فعلی: ").append(TimeZone.getDefault().id).append("\n")
+            append("زمان دستگاه: ").append(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())).append("\n\n")
+            append("این گزارش فقط محیط نمایش/ورود را بررسی می‌کند؛ نتیجهٔ آن به‌تنهایی علت خطای منطقه‌ای را ثابت نمی‌کند.")
+        }
+    }
+
+    private fun openMinecraftSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:com.mojang.minecraftpe")))
+        } catch (e: Exception) {
+            output.text = "باز کردن تنظیمات Minecraft ناموفق بود: " + exceptionDetails(e)
+        }
     }
 
     private fun launchMinecraft() {
