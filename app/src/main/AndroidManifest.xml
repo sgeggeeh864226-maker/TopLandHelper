@@ -6,7 +6,7 @@
     </queries>
     <application
         android:allowBackup="false"
-        android:label="TopLand Helper"
+        android:label="Iran Server Hub"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
             android:name=".MicrosoftRouteCheckActivity"
