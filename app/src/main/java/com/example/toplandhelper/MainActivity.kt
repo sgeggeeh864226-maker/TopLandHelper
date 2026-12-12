@@ -193,6 +193,16 @@ class MainActivity : Activity() {
             diagnoseNetwork(hostInput.text.toString().trim())
         }
 
+        addButton("آزمایش ارتباط UDP ماینکرافت") {
+            val host = hostInput.text.toString().trim()
+            val port = portInput.text.toString().trim().toIntOrNull()
+            if (host.isBlank() || port == null || port !in 1..65535) {
+                showStatus("نشانی یا پورت معتبر نیست.")
+            } else {
+                diagnoseBedrockUdp(host, port)
+            }
+        }
+
         status = TextView(this).apply {
             textSize = 14f
             setTextColor(Color.rgb(210, 224, 197))
@@ -251,6 +261,51 @@ class MainActivity : Activity() {
             }
         }
     }
+    private fun diagnoseBedrockUdp(host: String, port: Int) {
+        showStatus("در حال آزمایش ارتباط UDP با سرور…")
+        thread {
+            val result = try {
+                val address = java.net.InetAddress.getAllByName(host).firstOrNull()
+                    ?: throw java.net.UnknownHostException(host)
+                val magic = byteArrayOf(
+                    0x00, 0xff.toByte(), 0xff.toByte(), 0x00,
+                    0xfe.toByte(), 0xfe.toByte(), 0xfe.toByte(), 0xfe.toByte(),
+                    0xfd.toByte(), 0xfd.toByte(), 0xfd.toByte(), 0xfd.toByte(),
+                    0x12, 0x34, 0x56, 0x78
+                )
+                val timestamp = System.currentTimeMillis()
+                val packetData = java.nio.ByteBuffer.allocate(33)
+                    .order(java.nio.ByteOrder.BIG_ENDIAN)
+                    .put(0x01.toByte())
+                    .putLong(timestamp)
+                    .put(magic)
+                    .putLong(timestamp xor 0x5A5A5A5A5A5A5A5AL)
+                    .array()
+
+                java.net.DatagramSocket().use { socket ->
+                    socket.soTimeout = 2500
+                    val packet = java.net.DatagramPacket(packetData, packetData.size, address, port)
+                    socket.send(packet)
+                    val responseData = ByteArray(2048)
+                    val response = java.net.DatagramPacket(responseData, responseData.size)
+                    socket.receive(response)
+                    if (response.length > 0 && responseData[0] == 0x1c.toByte()) {
+                        "پاسخ معتبر RakNet از سرور دریافت شد؛ ارتباط UDP تا سرور برقرار است."
+                    } else {
+                        "از سرور پاسخ UDP دریافت شد، اما پاسخ استاندارد شناسایی ماینکرافت نبود."
+                    }
+                }
+            } catch (e: java.net.SocketTimeoutException) {
+                "در زمان آزمایش پاسخی از UDP سرور دریافت نشد. ممکن است UDP مسدود باشد، سرور پاسخ ندهد یا نشانی/پورت اشتباه باشد."
+            } catch (e: Exception) {
+                "آزمایش UDP انجام نشد: ${e.javaClass.simpleName}"
+            }
+            runOnUiThread {
+                showStatus(result + "\\nاین آزمایش ورود حساب مایکروسافت را بررسی نمی‌کند.")
+            }
+        }
+    }
+
     private fun launchMinecraft() {
         val launch = packageManager.getLaunchIntentForPackage("com.mojang.minecraftpe")
         if (launch == null) {
