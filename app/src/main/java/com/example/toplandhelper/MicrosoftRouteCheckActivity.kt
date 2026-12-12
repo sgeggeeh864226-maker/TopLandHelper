@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.content.pm.PackageManager
+import java.security.MessageDigest
 import android.provider.Settings
 import android.os.Bundle
 import android.view.Gravity
@@ -62,6 +64,10 @@ class MicrosoftRouteCheckActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
+            text = "بررسی نسخه و امضای Minecraft"
+            setOnClickListener { inspectMinecraftInstall() }
+        })
+        root.addView(Button(this).apply {
             text = "بررسی مسیر اتصال"
             setOnClickListener { runChecks() }
         })
@@ -74,6 +80,32 @@ class MicrosoftRouteCheckActivity : Activity() {
         }
         root.addView(output)
         setContentView(ScrollView(this).apply { addView(root) })
+    }
+
+    @Suppress("DEPRECATION")
+    private fun inspectMinecraftInstall() {
+        val packageName = "com.mojang.minecraftpe"
+        try {
+            val info = packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+            val signatures = info.signatures.orEmpty()
+            val fingerprints = signatures.map { signature ->
+                val digest = MessageDigest.getInstance("SHA-256").digest(signature.toByteArray())
+                digest.joinToString(":") { byte -> "%02X".format(byte) }
+            }
+            output.text = buildString {
+                append("برنامهٔ Minecraft روی گوشی پیدا شد.\\n")
+                append("شناسهٔ بسته: ").append(packageName).append("\\n")
+                append("نسخه: ").append(info.versionName ?: "نامشخص").append("\\n")
+                append("کد نسخه: ").append(info.versionCode).append("\\n")
+                append("اثر انگشت SHA-256 امضا: ")
+                append(if (fingerprints.isEmpty()) "در دسترس نیست" else fingerprints.joinToString(" | "))
+                append("\\n\\nاین اثر انگشت برای مقایسهٔ اصالت فایل است؛ به‌تنهایی رسمی‌بودن برنامه را اثبات نمی‌کند.")
+            }
+        } catch (_: PackageManager.NameNotFoundException) {
+            output.text = "بستهٔ معمول Minecraft با شناسهٔ com.mojang.minecraftpe پیدا نشد. ممکن است شناسهٔ نسخهٔ نصب‌شده متفاوت باشد."
+        } catch (e: Exception) {
+            output.text = "خواندن اطلاعات نصب ناموفق بود: ${exceptionDetails(e)}"
+        }
     }
 
     private fun vpnStatus(): String {
