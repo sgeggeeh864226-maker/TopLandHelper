@@ -3,13 +3,18 @@ package com.example.toplandhelper
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
@@ -18,72 +23,151 @@ class MainActivity : Activity() {
     private lateinit var hostInput: EditText
     private lateinit var portInput: EditText
 
+    private val bg = Color.rgb(27, 38, 29)
+    private val panel = Color.rgb(48, 65, 48)
+    private val green = Color.rgb(83, 133, 55)
+    private val light = Color.rgb(224, 238, 211)
+    private val muted = Color.rgb(184, 203, 174)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(28, 36, 28, 24)
+            setPadding(22, 24, 22, 24)
+            background = solid(bg)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
 
-        fun addText(value: String, size: Float = 16f) {
+        fun addText(value: String, size: Float = 16f, color: Int = light, bold: Boolean = false) {
             page.addView(TextView(this).apply {
                 text = value
                 textSize = size
-                setPadding(0, 8, 0, 8)
+                setTextColor(color)
+                gravity = Gravity.RIGHT
+                textDirection = View.TEXT_DIRECTION_RTL
+                if (bold) setTypeface(typeface, Typeface.BOLD)
+                setPadding(0, 9, 0, 9)
             }, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+
+        fun addField(label: String, initial: String, numeric: Boolean = false): EditText {
+            addText(label, 14f, muted, true)
+            val field = EditText(this).apply {
+                setText(initial)
+                textSize = 16f
+                setTextColor(Color.WHITE)
+                setHintTextColor(muted)
+                setSingleLine(true)
+                gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                textDirection = View.TEXT_DIRECTION_LTR
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+                setPadding(14, 10, 14, 10)
+                background = solid(Color.rgb(34, 47, 35), Color.rgb(103, 133, 91), 2)
+                if (numeric) inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            }
+            page.addView(field, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            return field
         }
 
         fun addButton(label: String, action: () -> Unit) {
             page.addView(Button(this).apply {
                 text = label
+                textSize = 15f
+                setTextColor(Color.WHITE)
+                typeface = Typeface.DEFAULT_BOLD
+                isAllCaps = false
+                gravity = Gravity.CENTER
+                setPadding(10, 12, 10, 12)
+                background = solid(green, Color.rgb(37, 61, 34), 3)
                 setOnClickListener { action() }
             }, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
 
-        addText("TopLand Helper", 25f)
-        addText("Minecraft Bedrock • Android")
-        addText("Server name")
+        addText("ماینکرفت", 27f, Color.rgb(142, 194, 99), true)
+        addText("دستیار اتصال به سرور", 18f, light, true)
+        addText("سبک بلوکی • نسخهٔ اندروید", 12f, muted)
+        
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16, 12, 16, 16)
+            background = solid(panel, Color.rgb(79, 105, 73), 3)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        page.addView(card, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        fun cardText(value: String, size: Float = 14f, color: Int = light, bold: Boolean = false) {
+            card.addView(TextView(this).apply {
+                text = value
+                textSize = size
+                setTextColor(color)
+                gravity = Gravity.RIGHT
+                textDirection = View.TEXT_DIRECTION_RTL
+                if (bold) setTypeface(typeface, Typeface.BOLD)
+                setPadding(0, 7, 0, 7)
+            })
+        }
+
+        cardText("تنظیمات سرور", 17f, Color.rgb(177, 218, 139), true)
+        cardText("نام سرور")
         val nameInput = EditText(this).apply {
             setText("TopLand")
             setSingleLine(true)
+            textDirection = View.TEXT_DIRECTION_RTL
+            gravity = Gravity.RIGHT
+            setTextColor(Color.WHITE)
+            background = solid(Color.rgb(34, 47, 35), Color.rgb(103, 133, 91), 2)
+            setPadding(12, 8, 12, 8)
         }
-        page.addView(nameInput)
+        card.addView(nameInput, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
-        addText("Server address")
+        cardText("نشانی سرور")
         hostInput = EditText(this).apply {
             setText("play.toplandmc.ir")
             setSingleLine(true)
+            textDirection = View.TEXT_DIRECTION_LTR
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+            background = solid(Color.rgb(34, 47, 35), Color.rgb(103, 133, 91), 2)
+            setPadding(12, 8, 12, 8)
         }
-        page.addView(hostInput)
+        card.addView(hostInput, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
-        addText("Port")
+        cardText("درگاه (پورت)")
         portInput = EditText(this).apply {
             setText("19132")
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setSingleLine(true)
+            textDirection = View.TEXT_DIRECTION_LTR
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+            background = solid(Color.rgb(34, 47, 35), Color.rgb(103, 133, 91), 2)
+            setPadding(12, 8, 12, 8)
         }
-        page.addView(portInput)
+        card.addView(portInput, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
-        addButton("Open Minecraft") { launchMinecraft() }
-        addButton("Open Servers tab") { sendMinecraftLink("minecraft://openServersTab") }
-        addButton("Add TopLand server") {
+        addText("عملیات", 17f, Color.rgb(177, 218, 139), true)
+        addButton("باز کردن ماینکرافت") { launchMinecraft() }
+        addButton("رفتن به فهرست سرورها") { sendMinecraftLink("minecraft://openServersTab") }
+        addButton("افزودن سرور به فهرست") {
             val name = nameInput.text.toString().trim()
             val host = hostInput.text.toString().trim().lowercase()
             val port = portInput.text.toString().trim()
             if (name.isBlank() || host.isBlank() || port.toIntOrNull() !in 1..65535) {
-                showStatus("Please enter a server name, host, and valid port.")
+                showStatus("لطفاً نام، نشانی و پورت معتبر وارد کن.")
             } else {
                 val link = "minecraft://?addExternalServer=${Uri.encode(name)}|${Uri.encode(host)}:$port"
                 sendMinecraftLink(link)
             }
         }
-        addButton("Connect to server") {
+        addButton("اتصال به سرور") {
             val host = hostInput.text.toString().trim().lowercase()
             val port = portInput.text.toString().trim()
             if (host.isBlank() || port.toIntOrNull() !in 1..65535) {
-                showStatus("Please enter a valid host and port.")
+                showStatus("نشانی یا پورت معتبر نیست.")
             } else {
                 val link = "minecraft://connect/?serverUrl=${Uri.encode(host)}&serverPort=$port"
                 sendMinecraftLink(link)
@@ -92,26 +176,41 @@ class MainActivity : Activity() {
 
         status = TextView(this).apply {
             textSize = 14f
-            setPadding(0, 18, 0, 0)
-            text = "Ready. Choose an action."
+            setTextColor(Color.rgb(210, 224, 197))
+            gravity = Gravity.RIGHT
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(0, 16, 0, 8)
+            text = "آماده‌ام؛ یک عملیات را انتخاب کن."
         }
         page.addView(status, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        addText("Note: this helper cannot bypass Microsoft/Xbox sign-in requirements.", 13f)
+        addText("این برنامه نیاز به ورود حساب مایکروسافت/ایکس‌باکس را دور نمی‌زند.", 12f, muted)
 
-        setContentView(page)
+        val scroll = ScrollView(this).apply {
+            fillViewport = true
+            addView(page)
+            setBackgroundColor(bg)
+        }
+        setContentView(scroll)
     }
+
+    private fun solid(color: Int, stroke: Int? = null, radius: Int = 0): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius.toFloat()
+            if (stroke != null) setStroke(2, stroke)
+        }
 
     private fun launchMinecraft() {
         val launch = packageManager.getLaunchIntentForPackage("com.mojang.minecraftpe")
         if (launch == null) {
-            showStatus("Minecraft package was not found. Check that Minecraft is installed.")
+            showStatus("برنامهٔ ماینکرافت پیدا نشد؛ نصب بودن آن را بررسی کن.")
             return
         }
         try {
             startActivity(launch)
-            showStatus("Minecraft launch request sent.")
+            showStatus("درخواست باز کردن ماینکرافت فرستاده شد.")
         } catch (e: Exception) {
-            showStatus("Could not launch Minecraft: ${e.javaClass.simpleName}")
+            showStatus("باز کردن ماینکرافت ناموفق بود: ${e.javaClass.simpleName}")
         }
     }
 
@@ -121,11 +220,11 @@ class MainActivity : Activity() {
                 setPackage("com.mojang.minecraftpe")
             }
             startActivity(intent)
-            showStatus("Request handed to Minecraft. Check the game screen.")
+            showStatus("فرمان به ماینکرافت فرستاده شد؛ نتیجه را در بازی بررسی کن.")
         } catch (e: ActivityNotFoundException) {
-            showStatus("Minecraft did not accept this link on this installation.")
+            showStatus("ماینکرافت این فرمان را در این نسخه نپذیرفت.")
         } catch (e: Exception) {
-            showStatus("Request failed: ${e.javaClass.simpleName}")
+            showStatus("ارسال فرمان ناموفق بود: ${e.javaClass.simpleName}")
         }
     }
 
