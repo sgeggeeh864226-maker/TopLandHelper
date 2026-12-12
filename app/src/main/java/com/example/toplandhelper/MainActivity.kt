@@ -47,14 +47,14 @@ class MainActivity : Activity() {
         addText("Server name")
         val nameInput = EditText(this).apply {
             setText("TopLand")
-            singleLine = true
+            setSingleLine(true)
         }
         page.addView(nameInput)
 
         addText("Server address")
         hostInput = EditText(this).apply {
             setText("play.toplandmc.ir")
-            singleLine = true
+            setSingleLine(true)
         }
         page.addView(hostInput)
 
@@ -62,7 +62,7 @@ class MainActivity : Activity() {
         portInput = EditText(this).apply {
             setText("19132")
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            singleLine = true
+            setSingleLine(true)
         }
         page.addView(portInput)
 
