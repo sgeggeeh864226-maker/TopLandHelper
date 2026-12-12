@@ -40,7 +40,7 @@ class MicrosoftRouteCheckActivity : Activity() {
             setPadding(0, 8, 0, 16)
         })
         root.addView(TextView(this).apply {
-            text = "این آزمایش بررسی می‌کند دامنه‌های رسمی پیدا می‌شوند و اتصال امن HTTPS برقرار می‌شود یا نه. هیچ رمز، کد ورود یا اطلاعات حسابی دریافت یا ذخیره نمی‌شود. این صفحه IP را تغییر نمی‌دهد."
+            text = "این آزمایش DNS و اتصال امن HTTPS را بررسی می‌کند. هیچ رمز یا اطلاعات حسابی دریافت یا ذخیره نمی‌شود و اعتبارسنجی گواهی امنیتی خاموش نمی‌شود."
             textSize = 14f
             setTextColor(0xFFE0EED3.toInt())
             gravity = Gravity.RIGHT
@@ -61,6 +61,19 @@ class MicrosoftRouteCheckActivity : Activity() {
         setContentView(ScrollView(this).apply { addView(root) })
     }
 
+    private fun exceptionDetails(error: Throwable): String {
+        val parts = mutableListOf<String>()
+        var current: Throwable? = error
+        var depth = 0
+        while (current != null && depth < 4) {
+            val message = current.message?.take(180)
+            parts.add(current.javaClass.simpleName + if (message.isNullOrBlank()) "" else ": " + message)
+            current = current.cause
+            depth++
+        }
+        return parts.joinToString(" <- ")
+    }
+
     private fun runChecks() {
         output.text = "در حال بررسی DNS و HTTPS…"
         thread {
@@ -73,27 +86,36 @@ class MicrosoftRouteCheckActivity : Activity() {
                         .append(addresses.joinToString { it.hostAddress ?: "IP نامشخص" })
                         .append("\n")
                 } catch (e: Exception) {
-                    report.append("DNS: ناموفق — ").append(e.javaClass.simpleName).append("\n")
+                    report.append("DNS: ناموفق — ").append(exceptionDetails(e)).append("\n")
                     continue
                 }
                 var connection: HttpsURLConnection? = null
+                val startedAt = System.currentTimeMillis()
                 try {
                     connection = (URL("https://$host/").openConnection() as HttpsURLConnection).apply {
                         requestMethod = "GET"
-                        connectTimeout = 5000
-                        readTimeout = 5000
+                        connectTimeout = 12000
+                        readTimeout = 12000
                         instanceFollowRedirects = false
-                        setRequestProperty("User-Agent", "TopLandHelper-NetworkCheck/1.0")
+                        setRequestProperty("User-Agent", "TopLandHelper-NetworkCheck/1.1")
                     }
                     val status = connection.responseCode
-                    report.append("HTTPS/TLS: برقرار — پاسخ HTTP ").append(status).append("\n")
+                    report.append("HTTPS/TLS: برقرار — پاسخ HTTP ")
+                        .append(status)
+                        .append(" — زمان ")
+                        .append(System.currentTimeMillis() - startedAt)
+                        .append(" ms\n")
                 } catch (e: Exception) {
-                    report.append("HTTPS/TLS: ناموفق — ").append(e.javaClass.simpleName).append("\n")
+                    report.append("HTTPS/TLS: ناموفق — ")
+                        .append(exceptionDetails(e))
+                        .append(" — زمان ")
+                        .append(System.currentTimeMillis() - startedAt)
+                        .append(" ms\n")
                 } finally {
                     connection?.disconnect()
                 }
             }
-            report.append("\nتفسیر: پاسخ HTTP حتی اگر 401 یا 404 باشد، نشان می‌دهد اتصال امن به آن دامنه برقرار شده است. این آزمایش وضعیت مالکیت یا بازیابی حساب را مشخص نمی‌کند.")
+            report.append("\nتفسیر: دریافت هر پاسخ HTTP یعنی اتصال TLS برقرار شده؛ کدهای 401، 403 یا 404 به‌تنهایی وضعیت حساب را مشخص نمی‌کنند. خطاهای گواهی عمداً دور زده نمی‌شوند. این آزمایش مالکیت یا امکان بازیابی حساب را مشخص نمی‌کند.")
             runOnUiThread { output.text = report.toString() }
         }
     }
