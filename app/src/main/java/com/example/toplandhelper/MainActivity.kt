@@ -161,15 +161,17 @@ class MainActivity : Activity() {
         }
         addButton("باز کردن ماینکرافت") { launchMinecraft() }
         addButton("رفتن به فهرست سرورها") { sendMinecraftLink("minecraft://openServersTab", "باز کردن فهرست سرورها") }
-        addButton("افزودن سرور به فهرست") {
+        addButton("افزودن سرور با روش رسمی Minecraft") {
             val name = nameInput.text.toString().trim()
             val host = hostInput.text.toString().trim().lowercase()
-            val port = portInput.text.toString().trim()
-            if (name.isBlank() || host.isBlank() || port.toIntOrNull() !in 1..65535) {
+            val port = portInput.text.toString().trim().toIntOrNull()
+            if (name.isBlank() || host.isBlank() || port == null || port !in 1..65535 ||
+                host.contains("|") || host.contains("/") || host.contains(" ")) {
                 showStatus("لطفاً نام، نشانی و پورت معتبر وارد کن.")
             } else {
-                val link = "minecraft://?addExternalServer=${Uri.encode(name)}|${Uri.encode(host)}:$port"
-                sendMinecraftLink(link, "افزودن سرور به فهرست")
+                // Official Bedrock deep link; the pipe separates name from address.
+                val link = "minecraft://?addExternalServer=${Uri.encode(name)}|$host:$port"
+                sendMinecraftLink(link, "افزودن سرور با روش رسمی Minecraft")
             }
         }
         addButton("اتصال به سرور") {
