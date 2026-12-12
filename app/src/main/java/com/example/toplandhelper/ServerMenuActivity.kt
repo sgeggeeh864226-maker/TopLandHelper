@@ -56,8 +56,10 @@ class ServerMenuActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        root.addView(ScrollView(this).apply { addView(list) },
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        val serverScroll = ScrollView(this).apply { addView(list) }
+        root.addView(serverScroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
         status = makeText("سرورها در همین گوشی ذخیره می‌شوند.", 13f, muted)
         root.addView(status)
         root.addView(Button(this).apply {
