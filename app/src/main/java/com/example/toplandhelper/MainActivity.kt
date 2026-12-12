@@ -85,7 +85,7 @@ class MainActivity : Activity() {
             if (host.isBlank() || port.toIntOrNull() !in 1..65535) {
                 showStatus("Please enter a valid host and port.")
             } else {
-                val link = "minecraft://connect?serverUrl=${Uri.encode(host)}&serverPort=$port"
+                val link = "minecraft://connect/?serverUrl=${Uri.encode(host)}&serverPort=$port"
                 sendMinecraftLink(link)
             }
         }
