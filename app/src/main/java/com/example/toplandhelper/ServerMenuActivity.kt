@@ -196,16 +196,39 @@ class ServerMenuActivity : Activity() {
         dialog.show()
     }
 
-    private fun connect(server: Server) {
-        val link = "minecraft://connect/?serverUrl=${Uri.encode(server.host)}&serverPort=${server.port}"
+    private fun addToMinecraft(server: Server) {
+        val link = "minecraft://?addExternalServer=" + Uri.encode(server.name) + "|" + server.host + ":" + server.port
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply { setPackage("com.mojang.minecraftpe") }
             startActivity(intent)
-            status.text = "درخواست اتصال برای ${server.name} به ماینکرافت فرستاده شد."
+            status.text = "درخواست افزودن " + server.name + " به فهرست Minecraft فرستاده شد. سپس فهرست سرورها را در بازی بررسی کن."
         } catch (_: ActivityNotFoundException) {
-            status.text = "ماینکرافت نصب نیست یا این فرمان را نمی‌پذیرد."
+            status.text = "Minecraft نصب نیست یا پیوند افزودن سرور را نمی‌پذیرد."
         } catch (e: Exception) {
-            status.text = "ارسال درخواست ناموفق بود: ${e.javaClass.simpleName}"
+            status.text = "افزودن سرور ناموفق بود: " + e.javaClass.simpleName
+        }
+    }
+
+    private fun openMinecraftServers() {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("minecraft://openServersTab")).apply { setPackage("com.mojang.minecraftpe") }
+            startActivity(intent)
+            status.text = "درخواست بازکردن فهرست سرورهای Minecraft فرستاده شد."
+        } catch (e: Exception) {
+            status.text = "بازکردن فهرست سرورها ممکن نشد: " + e.javaClass.simpleName
+        }
+    }
+
+    private fun connect(server: Server) {
+        val link = "minecraft://connect/?serverUrl=" + Uri.encode(server.host) + "&serverPort=" + server.port
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply { setPackage("com.mojang.minecraftpe") }
+            startActivity(intent)
+            status.text = "درخواست اتصال آزمایشی برای " + server.name + " فرستاده شد."
+        } catch (_: ActivityNotFoundException) {
+            status.text = "Minecraft نصب نیست یا این فرمان را نمی‌پذیرد."
+        } catch (e: Exception) {
+            status.text = "ارسال درخواست ناموفق بود: " + e.javaClass.simpleName
         }
     }
 }
