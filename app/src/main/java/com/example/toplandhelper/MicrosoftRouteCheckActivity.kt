@@ -93,13 +93,13 @@ class MicrosoftRouteCheckActivity : Activity() {
                 digest.joinToString(":") { byte -> "%02X".format(byte) }
             }
             output.text = buildString {
-                append("برنامهٔ Minecraft روی گوشی پیدا شد.\\n")
-                append("شناسهٔ بسته: ").append(packageName).append("\\n")
-                append("نسخه: ").append(info.versionName ?: "نامشخص").append("\\n")
-                append("کد نسخه: ").append(info.versionCode).append("\\n")
+                append("برنامهٔ Minecraft روی گوشی پیدا شد.\n")
+                append("شناسهٔ بسته: ").append(packageName).append("\n")
+                append("نسخه: ").append(info.versionName ?: "نامشخص").append("\n")
+                append("کد نسخه: ").append(info.versionCode).append("\n")
                 append("اثر انگشت SHA-256 امضا: ")
                 append(if (fingerprints.isEmpty()) "در دسترس نیست" else fingerprints.joinToString(" | "))
-                append("\\n\\nاین اثر انگشت برای مقایسهٔ اصالت فایل است؛ به‌تنهایی رسمی‌بودن برنامه را اثبات نمی‌کند.")
+                append("\n\nاین اثر انگشت برای مقایسهٔ اصالت فایل است؛ به‌تنهایی رسمی‌بودن برنامه را اثبات نمی‌کند.")
             }
         } catch (_: PackageManager.NameNotFoundException) {
             output.text = "بستهٔ معمول Minecraft با شناسهٔ com.mojang.minecraftpe پیدا نشد. ممکن است شناسهٔ نسخهٔ نصب‌شده متفاوت باشد."
