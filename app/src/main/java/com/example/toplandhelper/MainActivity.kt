@@ -186,7 +186,7 @@ class MainActivity : Activity() {
         addText("این برنامه نیاز به ورود حساب مایکروسافت/ایکس‌باکس را دور نمی‌زند.", 12f, muted)
 
         val scroll = ScrollView(this).apply {
-            fillViewport = true
+            setFillViewport(true)
             addView(page)
             setBackgroundColor(bg)
         }
