@@ -7,6 +7,9 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -17,6 +20,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     private lateinit var status: TextView
@@ -185,6 +189,10 @@ class MainActivity : Activity() {
             }
         }
 
+        addButton("بررسی اینترنت و نشانی سرور") {
+            diagnoseNetwork(hostInput.text.toString().trim())
+        }
+
         status = TextView(this).apply {
             textSize = 14f
             setTextColor(Color.rgb(210, 224, 197))
@@ -211,6 +219,38 @@ class MainActivity : Activity() {
             if (stroke != null) setStroke(2, stroke)
         }
 
+    private fun diagnoseNetwork(host: String) {
+        if (host.isBlank()) {
+            showStatus("اول نشانی سرور را وارد کن.")
+            return
+        }
+        showStatus("در حال بررسی اینترنت و پیدا کردن نشانی سرور…")
+        thread {
+            val networkState = try {
+                val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+                val network = cm.activeNetwork
+                val caps = if (network != null) cm.getNetworkCapabilities(network) else null
+                when {
+                    caps == null -> "اتصال فعال به اینترنت پیدا نشد."
+                    !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) -> "شبکهٔ فعلی قابلیت اینترنت را اعلام نمی‌کند."
+                    Build.VERSION.SDK_INT >= 23 && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) -> "شبکه وجود دارد، اما دسترسی کامل اینترنت تأیید نشده است."
+                    else -> "اتصال اینترنت در گوشی برقرار است."
+                }
+            } catch (e: Exception) {
+                "وضعیت اینترنت قابل بررسی نبود."
+            }
+            val dnsState = try {
+                val addresses = java.net.InetAddress.getAllByName(host)
+                if (addresses.isNotEmpty()) "نشانی سرور پیدا شد: " + addresses.joinToString { it.hostAddress }
+                else "برای این نشانی، پاسخ DNS پیدا نشد."
+            } catch (e: Exception) {
+                "نام سرور پیدا نشد؛ DNS یا دسترسی شبکه ممکن است مشکل داشته باشد."
+            }
+            runOnUiThread {
+                showStatus("نتیجهٔ بررسی:\n" + networkState + "\n" + dnsState + "\nاین آزمایش فقط اینترنت و DNS را بررسی می‌کند؛ اتصال UDP بازی را تضمین نمی‌کند.")
+            }
+        }
+    }
     private fun launchMinecraft() {
         val launch = packageManager.getLaunchIntentForPackage("com.mojang.minecraftpe")
         if (launch == null) {
