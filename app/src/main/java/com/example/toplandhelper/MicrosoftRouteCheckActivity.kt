@@ -97,6 +97,8 @@ class MicrosoftRouteCheckActivity : Activity() {
                 append("شناسهٔ بسته: ").append(packageName).append("\n")
                 append("نسخه: ").append(info.versionName ?: "نامشخص").append("\n")
                 append("کد نسخه: ").append(info.versionCode).append("\n")
+                append("نصب‌کنندهٔ ثبت‌شده: ")
+                append(packageManager.getInstallerPackageName(packageName) ?: "نامشخص / ثبت نشده").append("\n")
                 append("اثر انگشت SHA-256 امضا: ")
                 append(if (fingerprints.isEmpty()) "در دسترس نیست" else fingerprints.joinToString(" | "))
                 append("\n\nاین اثر انگشت برای مقایسهٔ اصالت فایل است؛ به‌تنهایی رسمی‌بودن برنامه را اثبات نمی‌کند.")
