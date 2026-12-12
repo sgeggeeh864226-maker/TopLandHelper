@@ -26,6 +26,8 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var hostInput: EditText
     private lateinit var portInput: EditText
+    private var lastTestLabel: String = "هنوز آزمایشی اجرا نشده"
+    private var lastTestOutcome: String = "ثبت نشده"
 
     private val bg = Color.rgb(27, 38, 29)
     private val panel = Color.rgb(48, 65, 48)
@@ -155,7 +157,7 @@ class MainActivity : Activity() {
 
         addText("عملیات", 17f, Color.rgb(177, 218, 139), true)
         addButton("باز کردن ماینکرافت") { launchMinecraft() }
-        addButton("رفتن به فهرست سرورها") { sendMinecraftLink("minecraft://openServersTab") }
+        addButton("رفتن به فهرست سرورها") { sendMinecraftLink("minecraft://openServersTab", "باز کردن فهرست سرورها") }
         addButton("افزودن سرور به فهرست") {
             val name = nameInput.text.toString().trim()
             val host = hostInput.text.toString().trim().lowercase()
@@ -164,7 +166,7 @@ class MainActivity : Activity() {
                 showStatus("لطفاً نام، نشانی و پورت معتبر وارد کن.")
             } else {
                 val link = "minecraft://?addExternalServer=${Uri.encode(name)}|${Uri.encode(host)}:$port"
-                sendMinecraftLink(link)
+                sendMinecraftLink(link, "افزودن سرور به فهرست")
             }
         }
         addButton("اتصال به سرور") {
@@ -174,7 +176,7 @@ class MainActivity : Activity() {
                 showStatus("نشانی یا پورت معتبر نیست.")
             } else {
                 val link = "minecraft://connect/?serverUrl=${Uri.encode(host)}&serverPort=$port"
-                sendMinecraftLink(link)
+                sendMinecraftLink(link, "اتصال مستقیم با اسلش")
             }
         }
 
@@ -185,7 +187,7 @@ class MainActivity : Activity() {
                 showStatus("نشانی یا پورت معتبر نیست.")
             } else {
                 val link = "minecraft://connect?serverUrl=${Uri.encode(host)}&serverPort=$port"
-                sendMinecraftLink(link)
+                sendMinecraftLink(link, "اتصال مستقیم بدون اسلش")
             }
         }
 
@@ -201,6 +203,15 @@ class MainActivity : Activity() {
             } else {
                 diagnoseBedrockUdp(host, port)
             }
+        }
+
+        addText("ثبت نتیجهٔ آزمایش", 17f, Color.rgb(177, 218, 139), true)
+        addText("بعد از برگشت از ماینکرافت، نتیجهٔ همان روش را ثبت کن تا بفهمیم کدام فرمان پذیرفته می‌شود.", 13f, muted)
+        addButton("نتیجه: منوی سرورها باز شد") { recordTestOutcome("موفق: منوی سرورها باز شد") }
+        addButton("نتیجه: هیچ اتفاقی نیفتاد") { recordTestOutcome("ناموفق: هیچ اتفاقی نیفتاد") }
+        addButton("نتیجه: ماینکرافت خطا داد") { recordTestOutcome("ناموفق: بازی خطا نشان داد") }
+        addButton("نمایش گزارش آزمایش‌ها") {
+            showStatus("گزارش آخرین آزمایش:\nروش: $lastTestLabel\nنتیجهٔ ثبت‌شده: $lastTestOutcome\nتوجه: این گزارش فقط رفتار فرمان را ثبت می‌کند و قفل حساب یا محدودیت شبکه را باز نمی‌کند.")
         }
 
         status = TextView(this).apply {
@@ -320,7 +331,14 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun sendMinecraftLink(link: String) {
+    private fun recordTestOutcome(outcome: String) {
+        lastTestOutcome = outcome
+        showStatus("نتیجه ثبت شد.\nروش: $lastTestLabel\n$outcome")
+    }
+
+    private fun sendMinecraftLink(link: String, testLabel: String = "فرمان ناشناخته") {
+        lastTestLabel = testLabel
+        lastTestOutcome = "هنوز نتیجه ثبت نشده"
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).apply {
                 setPackage("com.mojang.minecraftpe")
