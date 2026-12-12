@@ -156,7 +156,10 @@ class MainActivity : Activity() {
         card.addView(portInput, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
         addText("عملیات", 17f, Color.rgb(177, 218, 139), true)
-        addButton("آزمایش اتصال Microsoft و Xbox") {\n            startActivity(Intent(this, MicrosoftRouteCheckActivity::class.java))\n        }\n        addButton("بررسی فایل‌های داخلی Minecraft") {
+        addButton("آزمایش اتصال Microsoft و Xbox") {
+            startActivity(Intent(this, MicrosoftRouteCheckActivity::class.java))
+        }
+        addButton("بررسی فایل‌های داخلی Minecraft") {
             startActivity(Intent(this, ApkInspectorActivity::class.java))
         }
         addButton("باز کردن منوی سرور مستقل") {
