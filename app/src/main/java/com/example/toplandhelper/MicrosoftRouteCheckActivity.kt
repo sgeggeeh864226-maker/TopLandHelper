@@ -1,6 +1,11 @@
 package com.example.toplandhelper
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.provider.Settings
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -47,7 +52,17 @@ class MicrosoftRouteCheckActivity : Activity() {
             setPadding(0, 4, 0, 16)
         })
         root.addView(Button(this).apply {
-            text = "شروع بررسی اتصال"
+            text = "باز کردن تنظیمات VPN گوشی"
+            setOnClickListener {
+                try {
+                    startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+                } catch (_: Exception) {
+                    startActivity(Intent(Settings.ACTION_SETTINGS))
+                }
+            }
+        })
+        root.addView(Button(this).apply {
+            text = "بررسی مسیر اتصال"
             setOnClickListener { runChecks() }
         })
         output = TextView(this).apply {
@@ -59,6 +74,22 @@ class MicrosoftRouteCheckActivity : Activity() {
         }
         root.addView(output)
         setContentView(ScrollView(this).apply { addView(root) })
+    }
+
+    private fun vpnStatus(): String {
+        return try {
+            val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = manager.activeNetwork
+            val capabilities = network?.let { manager.getNetworkCapabilities(it) }
+            val vpnActive = capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+            if (vpnActive) {
+                "وضعیت مسیر: VPN روی گوشی فعال است. کشور خروجی (آلمان بودن) از این بررسی قابل تأیید نیست."
+            } else {
+                "وضعیت مسیر: VPN فعال روی اتصال فعلی شناسایی نشد. برای استفاده از مسیر آلمان، ابتدا VPN معتبر با سرور آلمان را در تنظیمات گوشی وصل کن."
+            }
+        } catch (e: Exception) {
+            "وضعیت VPN قابل خواندن نیست: ${exceptionDetails(e)}"
+        }
     }
 
     private fun exceptionDetails(error: Throwable): String {
@@ -78,6 +109,7 @@ class MicrosoftRouteCheckActivity : Activity() {
         output.text = "در حال بررسی DNS و HTTPS…"
         thread {
             val report = StringBuilder()
+            report.append(vpnStatus()).append("\n\n")
             for (host in hosts) {
                 report.append("\n").append(host).append("\n")
                 try {
@@ -115,7 +147,7 @@ class MicrosoftRouteCheckActivity : Activity() {
                     connection?.disconnect()
                 }
             }
-            report.append("\nتفسیر: دریافت هر پاسخ HTTP یعنی اتصال TLS برقرار شده؛ کدهای 401، 403 یا 404 به‌تنهایی وضعیت حساب را مشخص نمی‌کنند. خطاهای گواهی عمداً دور زده نمی‌شوند. این آزمایش مالکیت یا امکان بازیابی حساب را مشخص نمی‌کند.")
+            report.append("\nتفسیر: دریافت هر پاسخ HTTP یعنی اتصال TLS برقرار شده؛ کدهای 401، 403 یا 404 به‌تنهایی وضعیت حساب را مشخص نمی‌کنند. این برنامه خودش VPN یا پراکسی آلمان ایجاد نمی‌کند؛ فقط فعال‌بودن VPN گوشی را تشخیص می‌دهد. کشور خروجی باید از داخل برنامهٔ VPN بررسی شود. خطاهای گواهی عمداً دور زده نمی‌شوند و این آزمایش محدودیت حساب را برطرف نمی‌کند.")
             runOnUiThread { output.text = report.toString() }
         }
     }
