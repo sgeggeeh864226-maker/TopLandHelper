@@ -174,6 +174,17 @@ class MainActivity : Activity() {
             }
         }
 
+        addButton("اتصال آزمایشی (روش جایگزین)") {
+            val host = hostInput.text.toString().trim().lowercase()
+            val port = portInput.text.toString().trim()
+            if (host.isBlank() || port.toIntOrNull() !in 1..65535) {
+                showStatus("نشانی یا پورت معتبر نیست.")
+            } else {
+                val link = "minecraft://connect?serverUrl=${Uri.encode(host)}&serverPort=$port"
+                sendMinecraftLink(link)
+            }
+        }
+
         status = TextView(this).apply {
             textSize = 14f
             setTextColor(Color.rgb(210, 224, 197))
